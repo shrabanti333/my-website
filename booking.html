@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Booking - Hotel Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="hotel-title">
+                🏨 HOTEL MANAGEMENT SYSTEM <span>Grand Plaza Resort</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <a href="index.html" class="nav-btn">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="dashboard.html" class="nav-btn">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="booking.html" class="nav-btn active">
+                <i class="fas fa-calendar-plus"></i> New Booking
+            </a>
+        </div>
+
+        <!-- Info Bar -->
+        <div class="info-bar">
+            <div class="date-time">
+                <div class="date-box">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate">03-04-2026</span>
+                </div>
+                <div class="time-box">
+                    <i class="fas fa-clock"></i>
+                    <span id="currentTime">19:15:00</span>
+                </div>
+            </div>
+            <div class="weather-box">
+                <i class="fas fa-temperature-high"></i>
+                <span class="temp">31°</span>
+                <span>ENG | US</span>
+                <i class="fas fa-globe"></i>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div class="booking-form">
+                <h2><i class="fas fa-hotel"></i> Book a Room</h2>
+                <form id="bookingForm">
+                    <div class="input-group">
+                        <label>Guest Name *</label>
+                        <input type="text" id="guestName" placeholder="Full name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="email" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="phone" placeholder="Phone" required>
+                    </div>
+                    
+                    <label>Select Room Type *</label>
+                    <div class="room-grid">
+                        <div class="room-option" data-room="Standard Room" data-price="120">
+                            <i class="fas fa-bed"></i>
+                            <div>Standard Room</div>
+                            <small>$120/night</small>
+                        </div>
+                        <div class="room-option" data-room="Deluxe Room" data-price="180">
+                            <i class="fas fa-couch"></i>
+                            <div>Deluxe Room</div>
+                            <small>$180/night</small>
+                        </div>
+                        <div class="room-option" data-room="Suite" data-price="250">
+                            <i class="fas fa-star"></i>
+                            <div>Suite</div>
+                            <small>$250/night</small>
+                        </div>
+                    </div>
+                    <input type="hidden" id="selectedRoom" required>
+                    <input type="hidden" id="selectedPrice" required>
+                    
+                    <div class="input-group">
+                        <label>Check-in Date *</label>
+                        <input type="date" id="checkin" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Check-out Date *</label>
+                        <input type="date" id="checkout" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Number of Guests *</label>
+                        <select id="guests" required>
+                            <option value="1">1 Guest</option>
+                            <option value="2">2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4 Guests</option>
+                            <option value="5">5 Guests</option>
+                            <option value="6">6 Guests</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-check-circle"></i> Confirm Booking
+                    </button>
+                    <div id="bookingMessage" class="message"></div>
+                </form>
+            </div>
+        </div>
+
+        <footer>
+            © 2026 Grand Plaza Hotel Management System | All Rights Reserved
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Check login
+        const currentUser = localStorage.getItem('hotelUser');
+        if(!currentUser) {
+            window.location.href = 'index.html';
+        }
+        
+        let selectedRoomType = '';
+        let selectedPrice = 0;
+        
+        // Room selection
+        document.querySelectorAll('.room-option').forEach(room => {
+            room.addEventListener('click', () => {
+                document.querySelectorAll('.room-option').forEach(r => r.classList.remove('selected'));
+                room.classList.add('selected');
+                selectedRoomType = room.getAttribute('data-room');
+                selectedPrice = parseInt(room.getAttribute('data-price'));
+                document.getElementById('selectedRoom').value = selectedRoomType;
+                document.getElementById('selectedPrice').value = selectedPrice;
+            });
+        });
+        
+        // Set min dates
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        document.getElementById('checkin').min = today;
+        document.getElementById('checkout').min = tomorrow;
+        
+        // Booking form submit
+        const bookingForm = document.getElementById('bookingForm');
+        bookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const guestName = document.getElementById('guestName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const checkin = document.getElementById('checkin').value;
+            const checkout = document.getElementById('checkout').value;
+            const guests = document.getElementById('guests').value;
+            
+            if(!selectedRoomType) {
+                showMessage('bookingMessage', 'Please select a room type', 'error');
+                return;
+            }
+            
+            if(!guestName || !email || !phone || !checkin || !checkout) {
+                showMessage('bookingMessage', 'Please fill all fields', 'error');
+                return;
+            }
+            
+            if(new Date(checkin) >= new Date(checkout)) {
+                showMessage('bookingMessage', 'Check-out must be after check-in', 'error');
+                return;
+            }
+            
+            // Calculate nights and price
+            const nights = Math.ceil((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24));
+            const totalPrice = selectedPrice * nights;
+            
+            // Get existing bookings
+            let bookings = JSON.parse(localStorage.getItem('hotelBookings') || '[]');
+            
+            // Create new booking
+            const newId = 'BK' + String(bookings.length + 101).padStart(3, '0');
+            const newBooking = {
+                id: newId,
+                guestName: guestName,
+                email: email,
+                phone: phone,
+                room: selectedRoomType,
+                price: totalPrice,
+                nights: nights,
+                checkin: checkin,
+                checkout: checkout,
+                guests: parseInt(guests),
+                status: 'Confirmed',
+                bookingDate: new Date().toISOString()
+            };
+            
+            bookings.push(newBooking);
+            localStorage.setItem('hotelBookings', JSON.stringify(bookings));
+            
+            showMessage('bookingMessage', `✅ Booking confirmed! ID: ${newId} | Total: $${totalPrice}`, 'success');
+            
+            // Reset form
+            bookingForm.reset();
+            document.querySelectorAll('.room-option').forEach(r => r.classList.remove('selected'));
+            selectedRoomType = '';
+            selectedPrice = 0;
+            document.getElementById('selectedRoom').value = '';
+            document.getElementById('selectedPrice').value = '';
+            
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

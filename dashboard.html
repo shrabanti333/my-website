@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hotel Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="hotel-title">
+                🏨 HOTEL MANAGEMENT SYSTEM <span>Grand Plaza Resort</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <a href="index.html" class="nav-btn">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="dashboard.html" class="nav-btn active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="booking.html" class="nav-btn">
+                <i class="fas fa-calendar-plus"></i> New Booking
+            </a>
+        </div>
+
+        <!-- Info Bar -->
+        <div class="info-bar">
+            <div class="date-time">
+                <div class="date-box">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate">03-04-2026</span>
+                </div>
+                <div class="time-box">
+                    <i class="fas fa-clock"></i>
+                    <span id="currentTime">19:15:00</span>
+                </div>
+            </div>
+            <div class="weather-box">
+                <i class="fas fa-temperature-high"></i>
+                <span class="temp">31°</span>
+                <span>ENG | US</span>
+                <i class="fas fa-globe"></i>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div id="dashboardContent">
+                <!-- Dynamic content loaded via JS -->
+            </div>
+        </div>
+
+        <footer>
+            © 2026 Grand Plaza Hotel Management System | All Rights Reserved
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Check if user is logged in
+        const currentUser = localStorage.getItem('hotelUser');
+        if(!currentUser) {
+            window.location.href = 'index.html';
+        }
+        
+        // Load dashboard data
+        function loadDashboard() {
+            const bookings = JSON.parse(localStorage.getItem('hotelBookings') || '[]');
+            const dashboardContent = document.getElementById('dashboardContent');
+            
+            const totalBookings = bookings.length;
+            const confirmedBookings = bookings.filter(b => b.status === 'Confirmed').length;
+            const totalRevenue = bookings.reduce((sum, b) => sum + (b.price || 150), 0);
+            
+            let recentBookingsHtml = '';
+            if(bookings.length === 0) {
+                recentBookingsHtml = '<p style="text-align: center; padding: 20px;">No bookings yet. <a href="booking.html">Create your first booking</a></p>';
+            } else {
+                recentBookingsHtml = bookings.slice(-5).reverse().map(booking => `
+                    <div class="booking-item">
+                        <div>
+                            <strong>${booking.id}</strong><br>
+                            ${booking.guestName}
+                        </div>
+                        <div>
+                            ${booking.room}<br>
+                            ${booking.checkin} to ${booking.checkout}
+                        </div>
+                        <div>
+                            <span style="background: #28a745; color: white; padding: 3px 10px; border-radius: 20px; font-size: 12px;">
+                                ${booking.status}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            dashboardContent.innerHTML = `
+                <div class="welcome-banner">
+                    <i class="fas fa-user-circle"></i> Welcome back, <strong>${currentUser}</strong>!
+                    <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-bed"></i>
+                        <h3>${totalBookings}</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>${confirmedBookings}</h3>
+                        <p>Confirmed Stays</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-dollar-sign"></i>
+                        <h3>$${totalRevenue}</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3>${bookings.reduce((sum, b) => sum + (b.guests || 1), 0)}</h3>
+                        <p>Total Guests</p>
+                    </div>
+                </div>
+                <div class="recent-bookings">
+                    <h3><i class="fas fa-history"></i> Recent Bookings</h3>
+                    ${recentBookingsHtml}
+                </div>
+            `;
+        }
+        
+        function logout() {
+            localStorage.removeItem('hotelUser');
+            window.location.href = 'index.html';
+        }
+        
+        loadDashboard();
+    </script>
+</body>
+</html>
